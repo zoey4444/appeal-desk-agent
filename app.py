@@ -39,28 +39,9 @@ def model(vision=False):
 from html import escape
 from uuid import uuid4
 code=ss.setdefault("file_no",uuid4().hex[:6].upper())
-st.html("""<style>
-.block-container{max-width:1550px;padding:3.6rem 3%}
-.stApp{background:#F6F8FB;color:#183153}
-[data-testid=stVerticalBlockBorderWrapper],div[data-testid=stExpander] details{background:white}
-div[data-testid=stColumn]>div{background:white;padding:18px;border-radius:15px;border:1px solid #dde4ee}
-.stButton button[kind=primary]{background:#4568dc;border-color:#4568dc;color:white}
-.banner{background:#183153;color:white;padding:24px 30px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
-.brand{font-size:24px;font-weight:700}.brand small{font-size:16px;color:#b5daE9}
-.sub{color:#dce7fb;font-size:14px;margin-top:5px}.ref{letter-spacing:2px;font:14px monospace}
-.heading{font-weight:700;font-size:19px;margin:3px 0}.heading span{color:#4568dc;font:600 14px monospace;margin-right:12px}
-.flow{padding:4px 0;animation:enter .35s ease-out}
-@keyframes enter{from{opacity:.3;transform:translateY(5px)}}
-@media(prefers-reduced-motion:reduce){.flow{animation:none}}
-.flow details,.node{border:1px solid #dce4f3;border-radius:10px;background:#f6f8fb;padding:12px 15px;overflow-wrap:anywhere}
-.flow summary{cursor:pointer;font-weight:600}.quote{white-space:pre-wrap;line-height:1.7;font-size:14px;margin-top:10px}
-.flow .branch{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:7px}
-.flow .branch details{font-size:14px;padding:12px}.flow .done{background:#ddede5}.flow .todo{background:#fff1d6}
-.flow .issue{background:#fce3e3;margin:8px 0}.join{text-align:center;color:#4568dc;font-size:19px}
-.node{text-align:center;font-weight:600;background:#edf1ff}
-.nums{display:flex;gap:8px;justify-content:space-between}.nums div{flex:1;background:#f6f8fb;text-align:center;padding:10px 0;font-size:13px;border-radius:8px}.nums b{display:block;font-size:25px}
-</style>""")
-st.html(f'<div class="banner"><div><div class="brand">申诉卷宗　<small>AppealDesk</small></div><div class="sub">让事实有迹可循，让申诉有据可依。</div></div><div class="ref">卷宗 {code}　 /　 V3.1.0</div></div>')
+from archive_ui import render_header
+render_header(code)
+
 def head(n,title):
     st.html(f'<div class="heading"><span>{n}</span>{title}</div>')
 with st.popover("示例卷宗与新建",icon=":material/folder_open:"):

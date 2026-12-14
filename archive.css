@@ -1,0 +1,40 @@
+:root{--ink:#352c24;--muted:#73624e;--paper:#f7efdc;--line:#c8b591;--red:#813c35}
+.block-container{max-width:1560px;padding:2.4rem 3% 4rem}
+.stApp{color:var(--ink);background-color:#eae0c6;background-image:radial-gradient(ellipse at 8% 3%,#c6ae7550,transparent 42%),radial-gradient(ellipse at 94% 85%,#bba77740,transparent 45%),repeating-linear-gradient(0deg,#876d4304 0px,#876d4304 1px,transparent 1px,transparent 4px)}
+h1,h2,h3,.heading{font-family:"Noto Serif SC","Songti SC","SimSun",Georgia,serif!important;color:var(--ink)}
+header[data-testid=stHeader]{background:#eae0c6ed}
+.archive-cover{position:relative;background-color:#f3e8cd;background-size:cover;background-position:center;min-height:240px;border:1px solid #ac9063;border-radius:3px;box-shadow:0 5px 16px #70573018,inset 0 0 30px #a98b3c14;margin-bottom:16px;overflow:hidden}
+.cover-copy{position:relative;z-index:1;padding:35px 38px;width:48%;background:linear-gradient(90deg,#f3e8cdcc,#f3e8cd00)}
+.eyebrow{font:11px Georgia,serif;letter-spacing:3px;color:#6d583d}
+.cover-copy h1{font-size:46px;line-height:1.4;font-weight:600;letter-spacing:9px;padding:8px 0;margin:0}
+.motto{font-family:"SimSun",Georgia,serif;font-size:16px;line-height:1.7;color:#53432f;margin:4px 0 16px}
+.folio{font:12px Georgia,serif;letter-spacing:1px;color:#685338}
+.seal{position:absolute;right:22px;top:20px;border:2px solid #813c35;border-radius:50%;width:58px;height:58px;display:flex;justify-content:center;align-items:center;line-height:1.3;text-align:center;font-family:"SimSun",serif;font-size:15px;color:#813c35;transform:rotate(10deg);background:#f5ebd7d9;box-shadow:0 0 0 3px #f5ebd7,0 0 0 4px #813c35}
+div[data-testid=stColumn]>div{background:#f7efdcf2;padding:22px 18px;border:1px solid var(--line);border-top:3px solid #a48b61;border-radius:2px;box-shadow:2px 4px 12px #624b2610}
+.heading{font-size:21px;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:14px;margin:0 0 16px;letter-spacing:2px}
+.heading span{font:13px Georgia,serif;color:#813c35;margin-right:12px}
+[data-testid=stCaptionContainer]{color:#6c5b47}
+div[data-testid=stExpander] details{background:#fffaf02e;border-color:#c8b591;border-radius:3px}
+textarea,input{color:#352c24!important}
+[data-baseweb=input],[data-baseweb=select]>div,[data-baseweb=textarea]{background:#fffbf0!important;border-color:#c8b591!important;border-radius:3px!important}
+.stButton button,.stDownloadButton button,[data-testid=stPopover]>button{border-radius:3px;border-color:#b7a07b;background:#f9f1df;color:#493925}
+.stButton button[kind=primary]{background:#813c35;color:#fff9eb;border-color:#813c35;box-shadow:0 2px 3px #4920161a}
+button:focus-visible,summary:focus-visible{outline:2px solid #813c35!important;outline-offset:3px}
+a{color:#754238!important}
+.flow{padding:4px 0;animation:unfold .35s ease-out}
+.flow details,.node{border:1px solid #c8b591;border-radius:2px;background:#faf3e3;padding:13px 15px;overflow-wrap:anywhere}
+.flow summary{cursor:pointer;font-weight:600;color:#443825}
+.quote{white-space:pre-wrap;line-height:1.8;font-size:14px;margin-top:10px;color:#5b4b37}
+.flow .branch{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px}
+.flow .branch details{font-size:14px;padding:12px}
+.flow .done{background:#e6e7d5;border-top:2px solid #707659}
+.flow .todo{background:#f0e1bb;border-top:2px solid #ad8d4c}
+.flow .issue{background:#f0dcd1;margin:10px 0;border-left:3px solid #813c35}
+.join{text-align:center;color:#8d734e;font-size:21px;line-height:1.7}
+.node{text-align:center;font-family:"SimSun",Georgia,serif;font-weight:600;background:#e7d9b8;letter-spacing:2px}
+.nums{display:flex;gap:8px;justify-content:space-between;margin:14px 0}
+.nums div{flex:1;background:#eae0c6;text-align:center;padding:12px 0;font-size:13px;border:1px solid #d0bf9c;border-radius:2px}
+.nums b{display:block;font:29px Georgia,serif;color:#61482d}
+@keyframes unfold{from{opacity:.5;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+@media(max-width:760px){.block-container{padding:1.5rem 1rem}.archive-cover{min-height:220px;background-position:65% center}.cover-copy{width:75%;padding:28px 20px;background:linear-gradient(90deg,#f3e8cdee,#f3e8cdcc,transparent)}.cover-copy h1{font-size:34px}.eyebrow{letter-spacing:1px}.seal{right:12px;top:12px;width:43px;height:43px;font-size:12px}}
