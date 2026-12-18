@@ -63,10 +63,33 @@ with st.popover("示例卷宗与新建",icon=":material/folder_open:"):
     st.caption("切换会清空本卷材料、初稿、复核与跟进记录，请先下载。")
     for label,i in [("耳机来源",0),("屏幕争议",1),("新建空白卷宗",None)]:
         st.button(label,on_click=reset,args=(i,),width="stretch")
+def open_tab(label):
+    ss.desk_tab = label
+
+
 case_card = st.empty()
-assessment, dossier, verification, followup = st.tabs(
-    ["研判", "卷宗", "复核", "跟进"], key="desk_tab", on_change="rerun"
+if ss.get("desk_tab", "工作台") != "工作台":
+    st.button("← 返回工作台", on_click=open_tab, args=("工作台",))
+
+home, assessment, dossier, verification, followup = st.tabs(
+    ["工作台", "研判", "卷宗", "复核", "跟进"], key="desk_tab", on_change="rerun"
 )
+with home, st.container(key="desk_entries"):
+    entries = [
+        ("研判", "gavel", "查看处罚通知与争议点"),
+        ("卷宗", "folder_open", "上传和整理证据"),
+        ("复核", "fact_check", "检查材料与申诉稿"),
+        ("跟进", "forum", "记录平台回复与补证"),
+    ]
+    for start in (0, 2):
+        for column, (label, icon, description) in zip(st.columns(2), entries[start:start + 2]):
+            with column, st.container(key=f"entry_{icon}"):
+                st.button(
+                    label, icon=f":material/{icon}:", width="stretch",
+                    key=f"open_{icon}", on_click=open_tab, args=(label,),
+                )
+                st.caption(description)
+
 with dossier:
     left, center = st.columns([1, 1.55], gap="medium")
 with left:
@@ -326,10 +349,6 @@ with verification:
                             st.text(f"[{a}] {x}\n[{b}] {y}")
                 st.download_button("下载历次分析（含原文）",json.dumps(ss.versions,ensure_ascii=False,indent=2),f"卷宗_{code}.json")
                 st.download_button("导出复核记录",report,f"申诉卷宗_{code}_复核.txt")
-
-def open_tab(label):
-    ss.desk_tab = label
-
 
 with assessment:
     st.subheader("案件研判")

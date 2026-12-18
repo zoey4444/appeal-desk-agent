@@ -10,7 +10,7 @@ def render_header(code):
     st.html(f'''<div class="archive-cover" style="background-image:url(data:image/png;base64,{data})">
     <div class="cover-copy"><div class="eyebrow">APPEALDESK · CASE ARCHIVE</div>
     <h1>申诉卷宗</h1><p class="motto">让事实有迹可循，让申诉有据可依。</p>
-    <p class="folio">卷宗 {code}　／　V3.4.0</p></div>
+    <p class="folio">卷宗 {code}　／　V3.4.1</p></div>
     <div class="seal">材料<br>待审</div></div>''')
 
 DESK_CSS = """
@@ -24,14 +24,37 @@ DESK_CSS = """
   gap: 16px; margin: 0; }
 .case-summary dt { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
 .case-summary dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
-.st-key-desk_tab [role="tablist"] { gap: 8px; }
-.st-key-desk_tab [role="tab"] { min-height: 44px; padding: 0 18px; }
-.st-key-desk_tab [aria-selected="true"] { color: var(--red); font-weight: 700; }
+/* The case home buttons drive the active panel. */
+.st-key-desk_tab [role="tablist"] { display: none; }
+.st-key-desk_entries { max-width: 920px; margin: 8px auto 0; }
+.st-key-desk_entries [data-testid="stColumn"] > div {
+  background: transparent; padding: 0; border: 0; box-shadow: none;
+}
+.st-key-desk_entries [class*="st-key-entry_"] {
+  position: relative; margin: 0; gap: 0;
+}
+.st-key-desk_entries .stButton button {
+  min-height: 148px; background: #faf1dc; color: var(--ink);
+  border: 1px solid #a99168; border-top: 3px solid #a48b61;
+  border-radius: 5px; box-shadow: 0 4px 10px #624b2615;
+  padding: 20px 16px 52px;
+}
+.st-key-desk_entries .stButton button p { font-size: 27px; font-weight: 650; }
+.st-key-desk_entries .stButton button:hover {
+  border-color: var(--red); color: var(--red); background: #fff8e9;
+}
+.st-key-desk_entries [data-testid="stCaptionContainer"] {
+  position: absolute; bottom: 20px; inset-inline: 8px;
+  text-align: center; pointer-events: none;
+}
+.st-key-desk_entries [data-testid="stCaptionContainer"] p { margin: 0; }
 @media (max-width: 640px) {
   .case-summary { padding: 14px 16px; }
   .case-summary dl { grid-template-columns: 1fr 1fr; gap: 10px; }
   .case-summary dl div:first-child { grid-column: 1 / -1; }
-  .st-key-desk_tab [role="tab"] { padding: 0 10px; }
+  .st-key-desk_entries .stButton button { min-height: 116px; padding-bottom: 42px; }
+  .st-key-desk_entries .stButton button p { font-size: 22px; }
+  .st-key-desk_entries [data-testid="stCaptionContainer"] { bottom: 12px; }
 }
 """
 

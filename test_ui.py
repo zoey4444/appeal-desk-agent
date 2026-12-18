@@ -31,6 +31,11 @@ class Desk(unittest.TestCase):
             next(button for button in app.button if button.label == label).click().run()
             self.assertFalse(app.exception)
 
+        for label in ("研判", "卷宗", "复核", "跟进"):
+            click(label)
+            self.assertEqual(app.session_state["desk_tab"], label)
+            click("← 返回工作台")
+            self.assertEqual(app.session_state["desk_tab"], "工作台")
         click("上传处罚通知")
         self.assertEqual(app.session_state["desk_tab"], "卷宗")
         click("耳机来源")
