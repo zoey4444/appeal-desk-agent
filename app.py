@@ -14,11 +14,37 @@ ss=st.session_state
 samples=[
  dict(N="2026-10-20 模拟通知：因商品来源存疑，已屏蔽耳机商品信息，请提供来源材料。",P="2026-10-18 索尼 WH-1000XM5 玫瑰灰，挂牌 888 元，称京东购入。",O="2026-09-01 京东订单截图显示 WH-1000XM5 玫瑰灰，实付 1644.30 元。未显示序列号。"),
  dict(N="2026-10-20 模拟通知：买家投诉手机描述不符，请说明维修情况。",P="2026-10-12 商品描述为原装屏。",C="2026-10-13 卖家回复：去年换过屏。")]
+phone_case = {
+    "N": """2026-10-20【模拟处罚通知】平台暂时屏蔽商品「iPhone 13 128GB 午夜色」，卷宗演练商品编号 SIM-13128。
+买家反馈实物屏幕状态与商品描述不符，同时对商品来源和实际发货时间提出异议。
+请补充下单前商品页、双方沟通、原购凭证、实物或检测材料以及物流记录，逐项解释差异。
+申诉材料提交期限为 2026-10-23 18:00（示例通知所载）。""",
+    "P": """2026-10-12【商品页】iPhone 13 128GB 午夜色，挂牌 1,650 元，标注原装屏。
+商品页标注配件齐全，正文只列出手机，无单独配件清单。
+卖家称本人自用，购自官方渠道，承诺下单后次日寄出。""",
+    "C": """2026-10-13【售前沟通】买家：想确认一下有没有换屏，盒子和充电线会一起寄吗？
+2026-10-14【售前沟通】卖家：去年维修时换过屏，换的屏幕来源需要再查。
+2026-10-15【下单后沟通】卖家：原盒还在，缺少配件，充电线找不到了，只寄手机和盒子。
+2026-10-16【发货沟通】卖家：今天已经交给快递，晚点才会更新。
+2026-10-19【收货后沟通】买家：收到的手机能正常开机，请提供屏幕维修凭证。我想确认这台是不是购买凭证里的同一台。""",
+    "O": """2024-05-12【原购订单】商品栏为 iPhone 13 128GB 午夜色，实付 3,799 元。订单截图未展示设备序列号，无法仅凭截图对应当前实物。
+2026-10-15【二手交易订单】成交价 1,600 元，订单商品编号 SIM-13128，买家在平台内付款。
+订单内没有附维修工单或配件明细。""",
+    "L": """2026-10-16【物流记录】寄件预约已创建。
+2026-10-17【物流记录】系统显示首次揽收，未看到此前的扫描记录。
+2026-10-19【物流记录】包裹签收。现有记录没有装箱照片或交接凭证。""",
+}
+samples.append(phone_case)
+
+
 def reset(i):
     ss.clear()
     if i is not None:
         ss.update(samples[i])
         ss.when=date(2026,10,20)
+    if i == 2:
+        ss.appeal_deadline = "2026-10-23 18:00（模拟通知）"
+        ss.desk_tab = "卷宗"
 def invalidate():
     ss.pop("result",None)
     ss.confirm=False
@@ -61,7 +87,7 @@ render_header(code)
 
 with st.popover("示例卷宗与新建",icon=":material/folder_open:"):
     st.caption("切换会清空本卷材料、初稿、复核与跟进记录，请先下载。")
-    for label,i in [("耳机来源",0),("屏幕争议",1),("新建空白卷宗",None)]:
+    for label,i in [("综合案例 · 手机交易纠纷",2),("耳机来源",0),("屏幕争议",1),("新建空白卷宗",None)]:
         st.button(label,on_click=reset,args=(i,),width="stretch")
 def open_tab(label):
     ss.desk_tab = label
@@ -282,10 +308,6 @@ with center:
         if preview:
             st.subheader("材料预览")
             st.caption("已按现有材料自动整理，补充或修正后即时更新。")
-            if r["gaps"]:
-                st.write("建议补充　"+"、".join(r["gaps"]))
-            if r["pairs"]:
-                st.warning(f"发现 {len(r['pairs'])} 处可能冲突，请对照下方原文。")
         else:
             st.caption(("复用上次结果" if ss.reused else "本轮分析")+f" · {ss.elapsed:.3f} 秒")
         if not preview and ss.delta:
@@ -293,6 +315,25 @@ with center:
             for item in ss.delta:
                 st.write(item)
         st.caption(r["mode"]+"。点击材料查看原文，录入内容仍需核实。")
+        st.caption("已录入 " + str(len(filled)) + " 类材料 · 待补充 " + str(len(r["gaps"])) + " 类")
+        if r["topics"]:
+            st.write("争议事项 · " + "、".join(r["topics"]))
+        if r["gaps"]:
+            st.write("建议补充 · " + "、".join(r["gaps"]))
+        if r["pairs"]:
+            st.warning(f"发现 {len(r['pairs'])} 处可能冲突")
+            for index, (a, x, b, y) in enumerate(r["pairs"], 1):
+                with st.expander(f"疑点 {index} · {LABELS[a]}与{LABELS[b]}"):
+                    st.text(f"[{a}] {x}\n[{b}] {y}")
+        st.markdown("**已录入材料**")
+        for key, value in docs.items():
+            if value:
+                with st.expander(f"[{key}] {LABELS[key]} · {len(value.splitlines())} 行"):
+                    st.text(value)
+                first_line = value.splitlines()[0].strip()
+                if first_line:
+                    st.caption(first_line[:105] + ("…" if len(first_line) > 105 else ""))
+        st.markdown("**按争议查看证据关系**")
         arrow='<div class="join">↓</div>'
         html=node("N　模拟处罚通知",docs["N"])
         for topic in r["topics"]:
@@ -302,12 +343,7 @@ with center:
                 v=docs[k]
                 html+=node(f"{k}　{LABELS[k]} · "+("已录入" if v else "待补充"),v or "请在材料目录补充原文。\n"+tip,"done" if v else "todo")
             html+='</div>'+arrow+node("核对要点",tip)
-        for a,x,b,y in r["pairs"]:
-            html+=node(f"可能冲突　{a} ↔ {b}",f"[{a}] {x}\n[{b}] {y}","issue")
         st.html('<div class="flow">'+html+'</div>')
-        if r["pairs"]:
-            for a,x,b,y in r["pairs"]:
-                st.text(f"[{a}] {x}\n[{b}] {y}")
         with st.expander("原文、截图与日期线索"):
             for k,v in docs.items():
                 if v:

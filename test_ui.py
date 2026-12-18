@@ -62,3 +62,24 @@ class Desk(unittest.TestCase):
         click("新建空白卷宗")
         self.assertFalse(app.session_state["platform_replies"])
         self.assertFalse(app.session_state.get("appeal_deadline", ""))
+
+
+    def test_phone_case_shows_evidence_and_holds_draft(self):
+        app = AppTest.from_file("app.py", default_timeout=45).run()
+        next(b for b in app.button if b.label == "综合案例 · 手机交易纠纷").click().run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.session_state["desk_tab"], "卷宗")
+        for key in ("N", "P", "C", "O", "L"):
+            self.assertTrue(app.text_area(key=key).value)
+            self.assertTrue(any(e.label.startswith(f"[{key}] ") for e in app.expander))
+        self.assertFalse(app.text_area(key="D").value)
+        self.assertTrue(any("2 处可能冲突" in w.value for w in app.warning))
+        self.assertTrue(any("2026-10-23 18:00" in el.value for el in app.get("html")))
+        for key in ("checked", "confirm"):
+            app.checkbox(key=key).check().run()
+        next(b for b in app.button if b.label == "整理卷宗并检查起草条件").click().run()
+        self.assertFalse(app.exception)
+        result = app.session_state["result"][3]
+        self.assertEqual(len(result["topics"]), 3)
+        self.assertEqual(len(result["pairs"]), 2)
+        self.assertFalse(result["draft"])
