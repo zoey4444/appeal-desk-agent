@@ -10,7 +10,7 @@ class Desk(unittest.TestCase):
         for label in ["耳机来源","屏幕争议"]:
             click(label)
             for c in app.checkbox:
-                c.check()
+                c.check().run()
             click("整理卷宗并检查起草条件")
             r=app.session_state["result"][3]
             if label=="耳机来源":

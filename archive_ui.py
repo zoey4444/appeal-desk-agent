@@ -10,7 +10,7 @@ def render_header(code):
     st.html(f'''<div class="archive-cover" style="background-image:url(data:image/png;base64,{data})">
     <div class="cover-copy"><div class="eyebrow">APPEALDESK · CASE ARCHIVE</div>
     <h1>申诉卷宗</h1><p class="motto">让事实有迹可循，让申诉有据可依。</p>
-    <p class="folio">卷宗 {code}　／　V3.2.1</p></div>
+    <p class="folio">卷宗 {code}　／　V3.3.1</p></div>
     <div class="seal">材料<br>待审</div></div>''')
 
 # Embedded assets keep deployment independent of upload folder layout.
