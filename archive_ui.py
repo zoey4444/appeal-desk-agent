@@ -4,14 +4,36 @@ import streamlit as st
 
 def render_header(code):
     data=ART
-    css=CSS
+    css=CSS + DESK_CSS
     code=escape(str(code))
     st.html("<style>"+css+"</style>")
     st.html(f'''<div class="archive-cover" style="background-image:url(data:image/png;base64,{data})">
     <div class="cover-copy"><div class="eyebrow">APPEALDESK · CASE ARCHIVE</div>
     <h1>申诉卷宗</h1><p class="motto">让事实有迹可循，让申诉有据可依。</p>
-    <p class="folio">卷宗 {code}　／　V3.3.1</p></div>
+    <p class="folio">卷宗 {code}　／　V3.4.0</p></div>
     <div class="seal">材料<br>待审</div></div>''')
+
+DESK_CSS = """
+.archive-cover { min-height: 165px; margin-bottom: 4px; }
+.cover-copy { padding: 20px 30px; }
+.cover-copy h1 { font-size: 36px; }
+.case-summary { background: #fbf4e4; border: 1px solid var(--line);
+  border-left: 4px solid var(--red); padding: 18px 24px; border-radius: 3px; }
+.case-summary h2 { font-size: 25px; margin: 0 0 12px; padding: 0; }
+.case-summary dl { display: grid; grid-template-columns: 2fr 1fr 1fr;
+  gap: 16px; margin: 0; }
+.case-summary dt { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.case-summary dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.st-key-desk_tab [role="tablist"] { gap: 8px; }
+.st-key-desk_tab [role="tab"] { min-height: 44px; padding: 0 18px; }
+.st-key-desk_tab [aria-selected="true"] { color: var(--red); font-weight: 700; }
+@media (max-width: 640px) {
+  .case-summary { padding: 14px 16px; }
+  .case-summary dl { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .case-summary dl div:first-child { grid-column: 1 / -1; }
+  .st-key-desk_tab [role="tab"] { padding: 0 10px; }
+}
+"""
 
 # Embedded assets keep deployment independent of upload folder layout.
 CSS=':root{--ink:#352c24;--muted:#73624e;--paper:#f7efdc;--line:#c8b591;--red:#813c35}\n.block-container{max-width:1560px;padding:2.4rem 3% 4rem}\n.stApp{color:var(--ink);background-color:#eae0c6;background-image:radial-gradient(ellipse at 8% 3%,#c6ae7550,transparent 42%),radial-gradient(ellipse at 94% 85%,#bba77740,transparent 45%),repeating-linear-gradient(0deg,#876d4304 0px,#876d4304 1px,transparent 1px,transparent 4px)}\nh1,h2,h3,.heading{font-family:"Noto Serif SC","Songti SC","SimSun",Georgia,serif!important;color:var(--ink)}\nheader[data-testid=stHeader]{background:#eae0c6ed}\n.archive-cover{position:relative;background-color:#f3e8cd;background-size:cover;background-position:center;min-height:240px;border:1px solid #ac9063;border-radius:3px;box-shadow:0 5px 16px #70573018,inset 0 0 30px #a98b3c14;margin-bottom:16px;overflow:hidden}\n.cover-copy{position:relative;z-index:1;padding:35px 38px;width:48%;background:linear-gradient(90deg,#f3e8cdcc,#f3e8cd00)}\n.eyebrow{font:11px Georgia,serif;letter-spacing:3px;color:#6d583d}\n.cover-copy h1{font-size:46px;line-height:1.4;font-weight:600;letter-spacing:9px;padding:8px 0;margin:0}\n.motto{font-family:"SimSun",Georgia,serif;font-size:16px;line-height:1.7;color:#53432f;margin:4px 0 16px}\n.folio{font:12px Georgia,serif;letter-spacing:1px;color:#685338}\n.seal{position:absolute;right:22px;top:20px;border:2px solid #813c35;border-radius:50%;width:58px;height:58px;display:flex;justify-content:center;align-items:center;line-height:1.3;text-align:center;font-family:"SimSun",serif;font-size:15px;color:#813c35;transform:rotate(10deg);background:#f5ebd7d9;box-shadow:0 0 0 3px #f5ebd7,0 0 0 4px #813c35}\ndiv[data-testid=stColumn]>div{background:#f7efdcf2;padding:22px 18px;border:1px solid var(--line);border-top:3px solid #a48b61;border-radius:2px;box-shadow:2px 4px 12px #624b2610}\n.heading{font-size:21px;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:14px;margin:0 0 16px;letter-spacing:2px}\n.heading span{font:13px Georgia,serif;color:#813c35;margin-right:12px}\n[data-testid=stCaptionContainer]{color:#6c5b47}\ndiv[data-testid=stExpander] details{background:#fffaf02e;border-color:#c8b591;border-radius:3px}\ntextarea,input{color:#352c24!important}\n[data-baseweb=input],[data-baseweb=select]>div,[data-baseweb=textarea]{background:#fffbf0!important;border-color:#c8b591!important;border-radius:3px!important}\n.stButton button,.stDownloadButton button,[data-testid=stPopover]>button{border-radius:3px;border-color:#b7a07b;background:#f9f1df;color:#493925}\n.stButton button[kind=primary]{background:#813c35;color:#fff9eb;border-color:#813c35;box-shadow:0 2px 3px #4920161a}\nbutton:focus-visible,summary:focus-visible{outline:2px solid #813c35!important;outline-offset:3px}\na{color:#754238!important}\n.flow{padding:4px 0;animation:unfold .35s ease-out}\n.flow details,.node{border:1px solid #c8b591;border-radius:2px;background:#faf3e3;padding:13px 15px;overflow-wrap:anywhere}\n.flow summary{cursor:pointer;font-weight:600;color:#443825}\n.quote{white-space:pre-wrap;line-height:1.8;font-size:14px;margin-top:10px;color:#5b4b37}\n.flow .branch{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px}\n.flow .branch details{font-size:14px;padding:12px}\n.flow .done{background:#e6e7d5;border-top:2px solid #707659}\n.flow .todo{background:#f0e1bb;border-top:2px solid #ad8d4c}\n.flow .issue{background:#f0dcd1;margin:10px 0;border-left:3px solid #813c35}\n.join{text-align:center;color:#8d734e;font-size:21px;line-height:1.7}\n.node{text-align:center;font-family:"SimSun",Georgia,serif;font-weight:600;background:#e7d9b8;letter-spacing:2px}\n.nums{display:flex;gap:8px;justify-content:space-between;margin:14px 0}\n.nums div{flex:1;background:#eae0c6;text-align:center;padding:12px 0;font-size:13px;border:1px solid #d0bf9c;border-radius:2px}\n.nums b{display:block;font:29px Georgia,serif;color:#61482d}\n@keyframes unfold{from{opacity:.5;transform:translateY(4px)}}\n@media(prefers-reduced-motion:reduce){.flow{animation:none}}\n@media(max-width:760px){.block-container{padding:1.5rem 1rem}.archive-cover{min-height:220px;background-position:65% center}.cover-copy{width:75%;padding:28px 20px;background:linear-gradient(90deg,#f3e8cdee,#f3e8cdcc,transparent)}.cover-copy h1{font-size:34px}.eyebrow{letter-spacing:1px}.seal{right:12px;top:12px;width:43px;height:43px;font-size:12px}}\n'

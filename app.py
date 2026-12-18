@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage
 from image_dialogue import prepare_image
-from appeal import LABELS, TOPICS, RULES, URL, review
+from appeal import LABELS, TOPICS, RULES, URL, scan, retrieve, compare, review
 
 load_dotenv()
 st.set_page_config(page_title="申诉卷宗 · AppealDesk",layout="wide",page_icon=":material/folder_open:")
@@ -59,15 +59,18 @@ code=ss.setdefault("file_no",uuid4().hex[:6].upper())
 from archive_ui import render_header
 render_header(code)
 
-def head(n,title):
-    st.html(f'<div class="heading"><span>{n}</span>{title}</div>')
 with st.popover("示例卷宗与新建",icon=":material/folder_open:"):
-    st.caption("切换会清空本卷材料、编辑和复核记录，请先下载。")
+    st.caption("切换会清空本卷材料、初稿、复核与跟进记录，请先下载。")
     for label,i in [("耳机来源",0),("屏幕争议",1),("新建空白卷宗",None)]:
         st.button(label,on_click=reset,args=(i,),width="stretch")
-left,center,right=st.columns([1.1,1.85,1.12],gap="medium")
+case_card = st.empty()
+assessment, dossier, verification, followup = st.tabs(
+    ["研判", "卷宗", "复核", "跟进"], key="desk_tab", on_change="rerun"
+)
+with dossier:
+    left, center = st.columns([1, 1.55], gap="medium")
 with left:
-    head("01","材料目录")
+    st.subheader("材料目录")
     st.caption("仅限模拟演练。先遮挡姓名、地址和完整订单号，再上传或粘贴。")
     auto=st.toggle("选图后自动识别",help="开启后，新选的脱敏截图会直接发给视觉模型，按张调用。")
     files=st.file_uploader("批量上传截图 · 最多 6 张",type=["png","jpg","jpeg","webp"],accept_multiple_files=True,key="upload_"+code)
@@ -162,8 +165,8 @@ with left:
             docs[k]=st.text_area(label,key=k,height=105,placeholder="粘贴或修正原文",on_change=invalidate).strip()
             if ss.get("images",{}).get(k):
                 st.image(ss.images[k])
-with right:
-    head("03","核对与起草")
+with verification:
+    st.subheader("提交前复核")
     st.markdown(f"[查看闲鱼社区用户服务协议 ↗]({URL})")
     st.caption("参考版本于 2026 年 6 月 15 日生效。另请核对处罚专项规则和申诉期限。")
     blocked=bool(pending or missing_images)
@@ -219,7 +222,6 @@ with right:
         r=None
     preview=r is None
     if preview and docs["N"]:
-        from appeal import scan,retrieve,compare
         state=scan({**case,"confirmed":ok})
         r=compare(retrieve(state),None)
         r["holds"]=[msg for msg in r["holds"] if not msg.startswith(("请先核对协议版本","请核对录入文字"))]
@@ -232,7 +234,7 @@ with right:
         for gap in r["gaps"]:
             st.write("待补充　"+gap)
         if r["draft"]:
-            st.success("初稿已生成，请在中栏逐句复核。")
+            st.success("初稿已生成，请逐句复核正文与对应材料。")
         with st.expander("规则摘要 · "+str(len(r["rules"])),expanded=True):
             for rule in r["rules"]:
                 st.write("**"+rule+"**")
@@ -245,7 +247,7 @@ with right:
 def node(title,content,style=""):
     return f'<details class="{style}"><summary>{escape(title)}</summary><div class="quote">{escape(content)}</div></details>'
 with center:
-    head("02","争议与证据链")
+    st.subheader("争议与证据链")
     if not r:
         st.subheader("请补充处罚通知" if filled else "从一份处罚通知开始")
         st.write("把通知和交易截图一起拖入材料目录，点击识别即可自动分类。也可以粘贴多份文字或打开示例卷宗。")
@@ -292,10 +294,25 @@ with center:
             st.caption("按原文中的日期排列，日期含义需复核。")
             for dt,k,line in r["events"]:
                 st.text(f"{dt}　[{k}] {line}")
+
+with verification:
+    if r:
         if r["draft"]:
             st.subheader("申诉初稿")
             st.caption("方括号编号对应材料目录。修改后请再次核对来源。")
             draft=st.text_area("编辑模拟文书",r["draft"],height=410,key=f"draft{ss.rev}")
+            references = list(dict.fromkeys(re.findall(r"(?m)^\s*\[([A-Z])\]", draft)))
+            invalid = [ref for ref in references if not docs.get(ref)]
+            if invalid:
+                st.warning("正文引用了未录入的材料编号：" + "、".join(invalid))
+            if not references:
+                st.warning("正文没有以材料编号开头的引用行，请对照原文补充。")
+            if r["gaps"]:
+                st.caption("请确认正文已交代尚未取得的材料：" + "、".join(r["gaps"]))
+            if references and not invalid:
+                st.write("**附件清单**")
+                for ref in references:
+                    st.write(f"[{ref}] {LABELS[ref]}")
             st.download_button("下载当前初稿",draft,f"申诉卷宗_{code}_初稿.txt")
         if not preview:
             with st.expander("复核记录与导出"):
@@ -309,6 +326,97 @@ with center:
                             st.text(f"[{a}] {x}\n[{b}] {y}")
                 st.download_button("下载历次分析（含原文）",json.dumps(ss.versions,ensure_ascii=False,indent=2),f"卷宗_{code}.json")
                 st.download_button("导出复核记录",report,f"申诉卷宗_{code}_复核.txt")
-    
-    
-    
+
+def open_tab(label):
+    ss.desk_tab = label
+
+
+with assessment:
+    st.subheader("案件研判")
+    if not docs["N"]:
+        st.write("请录入平台处罚通知，系统将据此整理争议点和补证方向。")
+        st.caption("可打开示例卷宗体验，也可在卷宗中上传截图或粘贴通知原文。")
+    else:
+        if r["topics"]:
+            for topic in r["topics"]:
+                _, keys, guidance = TOPICS[topic]
+                st.markdown(f"**{topic}**")
+                st.write(guidance)
+                missing = [LABELS[key] for key in keys if not docs[key]]
+                if missing:
+                    st.caption("建议补充 · " + "、".join(missing))
+        else:
+            st.info("未匹配到预设争议类型，请对照通知人工确认。")
+        with st.expander("查看处罚通知原文"):
+            st.text(docs["N"])
+        st.text_input(
+            "申诉期限 · 按通知填写",
+            key="appeal_deadline",
+            placeholder="如 12 月 20 日 18:00，未写明可留空",
+            help="按平台显示的期限填写。通知日期单独记录，期限需要人工确认。",
+        )
+        st.caption("通知日期 · " + (case["when"] or "待核对"))
+
+with followup:
+    st.subheader("平台回复与补证")
+    replies = ss.setdefault("platform_replies", [])
+    if not docs["N"]:
+        st.info("先录入处罚通知，再把平台回复关联到本卷宗。")
+    else:
+        st.caption("粘贴脱敏回复，记录平台要求、补证期限与后续处理。")
+        with st.form("reply_form", clear_on_submit=True):
+            reply = st.text_area("平台回复原文")
+            action = st.text_input("下一步待办", placeholder="如补交订单详情与可对应的实物标识")
+            reply_deadline = st.text_input("补证期限", placeholder="按平台回复填写")
+            if st.form_submit_button("保存回复", type="primary"):
+                if reply.strip():
+                    replies.append({
+                        "text": reply.strip(),
+                        "action": action.strip(),
+                        "deadline": reply_deadline.strip(),
+                    })
+                else:
+                    st.warning("请先填写平台回复原文。")
+        for i in range(len(replies) - 1, -1, -1):
+            entry = replies[i]
+            with st.expander(f"第 {i + 1} 条回复", expanded=i == len(replies) - 1):
+                st.text(entry["text"])
+                st.write("待办 · " + (entry["action"] or "待整理"))
+                st.write("补证期限 · " + (entry["deadline"] or "待核对"))
+        if replies:
+            st.button("返回卷宗补证", on_click=open_tab, args=("卷宗",))
+            st.download_button(
+                "下载跟进记录", json.dumps(replies, ensure_ascii=False, indent=2),
+                f"申诉卷宗_{code}_跟进.json",
+            )
+    st.caption("跟进记录保存在当前会话，请在切换卷宗前下载。")
+
+if not docs["N"]:
+    current, action_label, destination = "等待录入通知", "上传处罚通知", "卷宗"
+elif blocked or r["pairs"] or (r["gaps"] and not r["draft"]):
+    current, action_label, destination = "核对材料与疑点", "补齐证据", "卷宗"
+elif replies:
+    latest_action = replies[-1]["action"]
+    current = "待处理 · " + latest_action if latest_action else "已记录平台回复"
+    action_label, destination = "查看跟进记录", "跟进"
+elif r["draft"]:
+    current, action_label, destination = "申诉初稿待审", "检查申诉稿", "复核"
+else:
+    current, action_label, destination = "等待核对与起草", "复核材料并起草", "复核"
+
+notice = docs["N"]
+excerpt = re.sub(r"\s+", " ", notice).strip()
+if len(excerpt) > 100:
+    excerpt = excerpt[:100] + "…"
+with case_card.container():
+    st.html(f"""
+        <section class="case-summary" aria-label="案件摘要">
+            <h2>案件工作台</h2>
+            <dl>
+                <div><dt>处罚通知摘要</dt><dd>{escape(excerpt or "待录入")}</dd></div>
+                <div><dt>申诉期限</dt><dd>{escape(ss.get("appeal_deadline", "").strip() or "待核对")}</dd></div>
+                <div><dt>当前进度</dt><dd>{escape(current)}</dd></div>
+            </dl>
+        </section>
+    """)
+    st.button(action_label, key="desk_action", type="primary", on_click=open_tab, args=(destination,))
